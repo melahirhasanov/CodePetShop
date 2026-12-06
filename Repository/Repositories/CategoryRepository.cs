@@ -1,16 +1,31 @@
-﻿using Domain.Models;
+using System.Globalization;
+using Domain.Models;
 using Repository.Data;
+using Repository.Helpers;
 using Repository.Repositories.IRepositories;
-using System;
-using System.Collections.Generic;
-using System.Text;
 
 namespace Repository.Repositories
 {
     public class CategoryRepository : BaseRepository<Category>, ICategoryRepository
     {
-        public CategoryRepository(AppDbContext<Category> context) : base(context)
+        public CategoryRepository() : base(new AppDbContext<Category>())
         {
+        }
+
+        public List<Category> SearchByName(string text)
+        {
+            return GetAll()
+                .Where(c => c.Name.ContainsText(text))
+                .ToList();
+        }
+
+        public List<Category> SortByName()
+        {
+            var comparer = StringComparer.Create(new CultureInfo("az-Latn-AZ"), ignoreCase: true);
+
+            return GetAll()
+                .OrderBy(c => c.Name, comparer)
+                .ToList();
         }
     }
 }

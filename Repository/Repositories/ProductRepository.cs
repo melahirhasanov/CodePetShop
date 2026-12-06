@@ -1,17 +1,42 @@
-﻿using Domain.Models;
+using Domain.Models;
 using Repository.Data;
+using Repository.Helpers;
 using Repository.Repositories.IRepositories;
-using System;
-using System.Collections.Generic;
-using System.Text;
 
 namespace Repository.Repositories
 {
     public class ProductRepository : BaseRepository<Product>, IProductsRepository
     {
-        public ProductRepository(AppDbContext<Product> context) : base(context)
+        public ProductRepository() : base(new AppDbContext<Product>())
         {
         }
 
+        public List<Product> SearchByName(string text)
+        {
+            return GetAll()
+                .Where(p => p.Name.ContainsText(text))
+                .ToList();
+        }
+
+        public List<Product> GetByCategoryName(string categoryName)
+        {
+            return GetAll()
+                .Where(p => p.Category.Name.EqualsText(categoryName))
+                .ToList();
+        }
+
+        public List<Product> GetByCategoryId(int categoryId)
+        {
+            return GetAll()
+                .Where(p => p.Category.Id == categoryId)
+                .ToList();
+        }
+
+        public List<Product> SortByPrice()
+        {
+            return GetAll()
+                .OrderBy(p => p.Price)
+                .ToList();
+        }
     }
 }

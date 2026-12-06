@@ -1,11 +1,11 @@
-﻿using Domain.Models;
-using System;
-using System.Collections.Generic;
-using System.Text;
+using Domain.Models;
 
 namespace Repository.Repositories.IRepositories
 {
-    public interface ICategoryRepository:IBaseRepository<Category>
+    public interface ICategoryRepository : IBaseRepository<Category>
     {
+        List<Category> SearchByName(string text);
+
+        List<Category> SortByName();
     }
 }

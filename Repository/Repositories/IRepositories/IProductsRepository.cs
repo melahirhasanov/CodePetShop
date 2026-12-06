@@ -1,11 +1,15 @@
-﻿using Domain.Models;
-using System;
-using System.Collections.Generic;
-using System.Text;
+using Domain.Models;
 
 namespace Repository.Repositories.IRepositories
 {
-    public interface IProductsRepository:IBaseRepository<Product>
+    public interface IProductsRepository : IBaseRepository<Product>
     {
+        List<Product> SearchByName(string text);
+
+        List<Product> GetByCategoryName(string categoryName);
+
+        List<Product> GetByCategoryId(int categoryId);
+
+        List<Product> SortByPrice();
     }
 }
