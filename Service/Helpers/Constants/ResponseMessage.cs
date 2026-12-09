@@ -49,6 +49,5 @@ namespace Service.Helpers.Constants
         public const string CancelHint = "(ləğv etmək üçün \"q\" yazın)";
         public const string OperationCancelled = "Əməliyyat ləğv edildi.";
         public const string TooManyAttempts = "{0} dəfə səhv giriş edildi. Əməliyyat dayandırıldı.";
-
     }
 }
