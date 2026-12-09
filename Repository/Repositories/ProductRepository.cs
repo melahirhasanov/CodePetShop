@@ -38,5 +38,11 @@ namespace Repository.Repositories
                 .OrderBy(p => p.Price)
                 .ToList();
         }
+        public bool ExistsInCategory(string name, int categoryId, int? excludeId = null)
+        {
+            return GetAll().Any(p => p.Id != excludeId
+                                  && p.Category.Id == categoryId
+                                  && p.Name.EqualsText(name));
+        }
     }
 }

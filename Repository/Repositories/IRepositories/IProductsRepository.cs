@@ -11,5 +11,7 @@ namespace Repository.Repositories.IRepositories
         List<Product> GetByCategoryId(int categoryId);
 
         List<Product> SortByPrice();
+        bool ExistsInCategory(string name, int categoryId, int? excludeId = null);
+
     }
 }

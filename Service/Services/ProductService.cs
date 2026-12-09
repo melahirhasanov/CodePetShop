@@ -12,33 +12,37 @@ namespace Service.Services
     {
         private readonly IProductsRepository _productRepo;
         private readonly ICategoryService _categoryService;
+        private readonly ICategoryRepository _categoryRepo;
 
         public ProductService()
         {
             _productRepo = new ProductRepository();
             _categoryService = new CategoryService();
+            _categoryRepo = new CategoryRepository();
         }
 
         public void CreateProduct(Product product, int? categoryId)
         {
-            Validate(product);
+            ValidateNumbers(product);
+            string name = ValidateName(product.Name, categoryId);
+            var category = _categoryService.GetCategoryById(categoryId);
 
-            product.Name = product.Name.Trim();
-            product.Category = _categoryService.GetCategoryById(categoryId); // tapılmasa NotFoundException
+            product.Name = name;
+            product.Category = category;
             _productRepo.Create(product);
         }
 
         public void UpdateProduct(int? productId, Product product, int? categoryId)
         {
-            Validate(product);
-
+            ValidateNumbers(product);
             var data = GetProductById(productId);
+            string name = ValidateName(product.Name, categoryId, data.Id);
             var category = _categoryService.GetCategoryById(categoryId);
 
-            data.Name = product.Name.Trim();
+            data.Name = name;
             data.Count = product.Count;
             data.Price = product.Price;
-            data.Category = category;   // CreatedDate dəyişmir
+            data.Category = category;
             _productRepo.Update(data);
         }
 
@@ -51,7 +55,7 @@ namespace Service.Services
         public Product GetProductById(int? productId)
         {
             if (productId is null)
-                throw new ArgumentNullException(nameof(productId), ResponseMessage.IdCannotBeNull);
+                throw new ValidationException(ResponseMessage.IdCannotBeNull);
 
             var data = _productRepo.GetById(productId.Value);
             if (data is null)
@@ -75,6 +79,9 @@ namespace Service.Services
         {
             if (categoryName.IsEmpty()) throw new ValidationException(ResponseMessage.SearchTextCannotBeEmpty);
 
+            if (!_categoryRepo.ExistsByName(categoryName))
+                throw new NotFoundException(string.Format(ResponseMessage.CategoryNameNotFound, categoryName.Trim()));
+
             var result = _productRepo.GetByCategoryName(categoryName);
             if (result.Count == 0)
                 throw new NotFoundException(string.Format(ResponseMessage.ProductFilterNotFound, categoryName.Trim()));
@@ -84,8 +91,11 @@ namespace Service.Services
 
         public List<Product> SortProductsByPrice()
         {
-            GetAllProducts(); // siyahı boşdursa NotFoundException
-            return _productRepo.SortByPrice();
+            var result = _productRepo.SortByPrice();
+            if (result.Count == 0)
+                throw new NotFoundException(ResponseMessage.ProductListEmpty);
+
+            return result;
         }
 
         public List<Product> GetAllProducts()
@@ -97,12 +107,25 @@ namespace Service.Services
             return result;
         }
 
-        private static void Validate(Product product)
+        public string ValidateName(string? name, int? categoryId, int? excludeId = null)
+        {
+            string validName = name.ToValidName();
+            var category = _categoryService.GetCategoryById(categoryId);
+
+            if (_productRepo.ExistsInCategory(validName, category.Id, excludeId))
+                throw new ValidationException(string.Format(ResponseMessage.ProductAlreadyExists, validName));
+
+            return validName;
+        }
+
+        private static void ValidateNumbers(Product product)
         {
             if (product is null) throw new ArgumentNullException(nameof(product));
-            if (product.Name.IsEmpty()) throw new ValidationException(ResponseMessage.NameCannotBeEmpty);
+
             if (product.Count < 0) throw new ValidationException(ResponseMessage.CountCannotBeNegative);
-            if (product.Price < 0) throw new ValidationException(ResponseMessage.PriceCannotBeNegative);
+            if (product.Price <= 0) throw new ValidationException(ResponseMessage.PriceMustBePositive);
+            if (decimal.Round(product.Price, 2) != product.Price)
+                throw new ValidationException(ResponseMessage.PriceInvalidDecimals);
         }
     }
 }

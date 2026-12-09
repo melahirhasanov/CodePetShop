@@ -7,5 +7,9 @@ namespace Repository.Repositories.IRepositories
         List<Category> SearchByName(string text);
 
         List<Category> SortByName();
+
+        public bool ExistsByName(string name, int? excludeId=null);
+        
+       
     }
 }

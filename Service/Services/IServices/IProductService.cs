@@ -12,5 +12,6 @@ namespace Service.Services.IServices
         List<Product> FilterProductsByCategoryName(string categoryName);
         List<Product> SortProductsByPrice();
         List<Product> GetAllProducts();
+        string ValidateName(string? name, int? categoryId, int? excludeId = null);
     }
 }

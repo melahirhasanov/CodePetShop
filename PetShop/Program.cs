@@ -1,8 +1,9 @@
-﻿using System.Text;
-using PetShop.Controllers;
+﻿using PetShop.Controllers;
+using PetShop.Helpers;
 using Service.Helpers.Constants;
 using Service.Helpers.Enums;
 using Service.Helpers.Extensions;
+using System.Text;
 
 Console.OutputEncoding = Encoding.UTF8;
 Console.InputEncoding = Encoding.UTF8;
@@ -14,8 +15,9 @@ while (true)
 {
     GetMenu();
     ConsoleColorHelper.Magenta("Zəhmət olmasa seçim edin:");
+    string input = ConsoleInput.ReadLineOrExit();
 
-    if (!int.TryParse(Console.ReadLine(), out int operation))
+    if (!ConsoleInput.TryParseInt(input, out int operation))
     {
         ConsoleColorHelper.Red(ResponseMessage.InvalidFormat);
         continue;

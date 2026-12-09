@@ -27,5 +27,11 @@ namespace Repository.Repositories
                 .OrderBy(c => c.Name, comparer)
                 .ToList();
         }
+
+        public bool ExistsByName(string name, int? excludeId = null)
+        {
+            return GetAll().Any(c=>c.Id!=excludeId && c.Name.EqualsText(name));
+        }
+
     }
 }

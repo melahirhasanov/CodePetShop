@@ -1,6 +1,5 @@
 namespace Repository.Helpers
 {
-    // Böyük/kiçik hərf fərqi olmadan müqayisə (Azərbaycan İ, I, ı, i hərfləri eyni sayılır)
     public static class SearchExtensions
     {
         public static bool ContainsText(this string source, string value) =>
